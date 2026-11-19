@@ -202,7 +202,13 @@ func writeSearchKey(enc *imapwire.Encoder, criteria *imap.SearchCriteria) {
 		case "BCC", "CC", "FROM", "SUBJECT", "TO":
 			encodeItem().Atom(k)
 		default:
-			encodeItem().Atom("HEADER").SP().String(kv.Key)
+			encodeItem().Atom("HEADER").SP()
+			// 263Mail rejects a quoted header field name in SEARCH HEADER.
+			if isHeaderAtom(kv.Key) {
+				enc.Atom(kv.Key)
+			} else {
+				enc.String(kv.Key)
+			}
 		}
 		enc.SP().String(kv.Value)
 	}
